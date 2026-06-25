@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ShopApp</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#f5f5f5;color:#222;min-height:100vh;}
+.hidden{display:none!important;}
+
+/* AUTH */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);}
+.auth-box{background:#fff;border-radius:16px;padding:2.5rem;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.15);}
+.auth-box h1{font-size:1.6rem;font-weight:700;margin-bottom:.25rem;color:#1a1a2e;}
+.auth-box p{color:#666;font-size:.9rem;margin-bottom:1.8rem;}
+.tabs{display:flex;gap:0;margin-bottom:1.5rem;border-radius:8px;overflow:hidden;border:1px solid #e0e0e0;}
+.tab-btn{flex:1;padding:.6rem;background:#f8f8f8;border:none;cursor:pointer;font-size:.9rem;font-weight:500;color:#666;transition:.2s;}
+.tab-btn.active{background:#667eea;color:#fff;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:.85rem;font-weight:500;margin-bottom:.4rem;color:#444;}
+.form-group input{width:100%;padding:.7rem 1rem;border:1px solid #ddd;border-radius:8px;font-size:.95rem;outline:none;transition:.2s;}
+.form-group input:focus{border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.15);}
+.btn-primary{width:100%;padding:.8rem;background:#667eea;color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;transition:.2s;margin-top:.5rem;}
+.btn-primary:hover{background:#5a6fd6;}
+.error-msg{color:#e53e3e;font-size:.85rem;margin-top:.75rem;text-align:center;}
+.success-msg{color:#38a169;font-size:.85rem;margin-top:.75rem;text-align:center;}
+
+/* NAVBAR */
+nav{background:#fff;border-bottom:1px solid #e8e8e8;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-brand{font-size:1.2rem;font-weight:700;color:#667eea;display:flex;align-items:center;gap:.5rem;}
+.nav-right{display:flex;align-items:center;gap:1.5rem;}
+.nav-user{font-size:.9rem;color:#555;}
+.cart-btn{background:#667eea;color:#fff;border:none;border-radius:8px;padding:.5rem 1rem;cursor:pointer;font-size:.9rem;font-weight:500;display:flex;align-items:center;gap:.4rem;}
+.cart-badge{background:#fff;color:#667eea;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;}
+.logout-btn{background:none;border:none;color:#999;cursor:pointer;font-size:.85rem;}
+.logout-btn:hover{color:#e53e3e;}
+
+/* MAIN CONTENT */
+#app-screen{display:none;}
+main{padding:2rem;max-width:1200px;margin:0 auto;}
+.section-title{font-size:1.4rem;font-weight:700;margin-bottom:1.5rem;color:#1a1a2e;}
+
+/* PRODUCTS GRID */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.5rem;}
+.product-card{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #eee;transition:.2s;cursor:pointer;}
+.product-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.09);}
+.product-img{width:100%;height:180px;object-fit:cover;background:#f0f0f5;display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+.product-info{padding:1rem;}
+.product-name{font-weight:600;font-size:1rem;margin-bottom:.3rem;}
+.product-desc{font-size:.83rem;color:#777;margin-bottom:.75rem;line-height:1.5;}
+.product-footer{display:flex;align-items:center;justify-content:space-between;}
+.product-price{font-size:1.15rem;font-weight:700;color:#667eea;}
+.add-btn{background:#667eea;color:#fff;border:none;border-radius:7px;padding:.4rem .9rem;cursor:pointer;font-size:.85rem;font-weight:500;transition:.2s;}
+.add-btn:hover{background:#5a6fd6;}
+.product-badge{display:inline-block;font-size:.72rem;padding:.2rem .5rem;border-radius:20px;background:#e8f4fd;color:#2b7ab8;margin-bottom:.5rem;}
+
+/* CART MODAL */
+#cart-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;}
+.cart-box{background:#fff;border-radius:16px;width:100%;max-width:480px;max-height:85vh;display:flex;flex-direction:column;}
+.cart-header{padding:1.25rem 1.5rem;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;}
+.cart-header h2{font-size:1.15rem;font-weight:700;}
+.close-btn{background:none;border:none;font-size:1.5rem;cursor:pointer;color:#999;line-height:1;}
+.cart-items{overflow-y:auto;flex:1;padding:1rem 1.5rem;}
+.cart-item{display:flex;gap:1rem;align-items:center;padding:.85rem 0;border-bottom:1px solid #f0f0f0;}
+.cart-item-emoji{font-size:2rem;min-width:44px;text-align:center;}
+.cart-item-info{flex:1;}
+.cart-item-name{font-weight:600;font-size:.95rem;}
+.cart-item-price{font-size:.85rem;color:#667eea;font-weight:500;}
+.qty-controls{display:flex;align-items:center;gap:.5rem;}
+.qty-btn{background:#f0f0f5;border:none;border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:1rem;font-weight:600;}
+.qty-num{font-size:.9rem;font-weight:600;min-width:20px;text-align:center;}
+.remove-btn{background:none;border:none;color:#ccc;cursor:pointer;font-size:1.1rem;}
+.remove-btn:hover{color:#e53e3e;}
+.cart-footer{padding:1.25rem 1.5rem;border-top:1px solid #eee;}
+.cart-total{display:flex;justify-content:space-between;font-size:1.05rem;font-weight:700;margin-bottom:1rem;}
+.cart-empty{text-align:center;padding:2rem;color:#aaa;}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a1a2e;color:#fff;padding:.75rem 1.25rem;border-radius:10px;font-size:.9rem;z-index:300;animation:slideUp .3s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <h1>🛒 ShopApp</h1>
+    <p>Tu tienda de productos favorita</p>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Iniciar sesión</button>
+      <button class="tab-btn" onclick="switchTab('register')">Registrarse</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="correo@ejemplo.com"/>
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••"/>
+      </div>
+      <button class="btn-primary" onclick="login()">Iniciar sesión</button>
+      <div id="login-msg"></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" class="hidden">
+      <div class="form-group">
+        <label>Nombre completo</label>
+        <input type="text" id="reg-name" placeholder="Juan Pérez"/>
+      </div>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="reg-email" placeholder="correo@ejemplo.com"/>
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres"/>
+      </div>
+      <button class="btn-primary" onclick="register()">Crear cuenta</button>
+      <div id="register-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="app-screen">
+  <nav>
+    <div class="nav-brand">🛒 ShopApp</div>
+    <div class="nav-right">
+      <span class="nav-user" id="nav-username"></span>
+      <button class="cart-btn" onclick="toggleCart()">
+        🛍️ Carrito <span class="cart-badge" id="cart-count">0</span>
+      </button>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </nav>
+  <main>
+    <p class="section-title">Catálogo de Productos</p>
+    <div class="products-grid" id="products-grid"></div>
+  </main>
+</div>
+
+<!-- CART MODAL -->
+<div id="cart-modal" class="hidden">
+  <div class="cart-box">
+    <div class="cart-header">
+      <h2>Tu carrito</h2>
+      <button class="close-btn" onclick="toggleCart()">×</button>
+    </div>
+    <div class="cart-items" id="cart-items-list"></div>
+    <div class="cart-footer" id="cart-footer"></div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+// ─── STATE ───────────────────────────────────────────
+let currentUser = null;
+let cart = [];
+let products = [];
+
+// ─── MOCK PRODUCTS (reemplazar con fetch al backend) ──
+const mockProducts = [
+  {id:1, name:'Auriculares Bluetooth', price:49990, desc:'Sonido premium con cancelación de ruido activa.', emoji:'🎧', category:'Electrónica'},
+  {id:2, name:'Smartwatch Pro', price:89990, desc:'Monitoreo de salud, GPS y pantalla AMOLED.', emoji:'⌚', category:'Electrónica'},
+  {id:3, name:'Mochila Urbana', price:29990, desc:'Resistente al agua, compartimento para laptop 15".', emoji:'🎒', category:'Accesorios'},
+  {id:4, name:'Zapatillas Running', price:59990, desc:'Amortiguación extra para mayor rendimiento.', emoji:'👟', category:'Deportes'},
+  {id:5, name:'Lámpara LED Escritorio', price:19990, desc:'3 niveles de brillo, cuello flexible 360°.', emoji:'💡', category:'Hogar'},
+  {id:6, name:'Teclado Mecánico', price:79990, desc:'Switches red, retroiluminación RGB configurable.', emoji:'⌨️', category:'Electrónica'},
+  {id:7, name:'Botella Térmica', price:14990, desc:'Mantiene temperatura 24h, acero inoxidable.', emoji:'🍶', category:'Hogar'},
+  {id:8, name:'Cargador Inalámbrico', price:24990, desc:'Carga rápida 15W, compatible con Qi.', emoji:'🔋', category:'Electrónica'},
+];
+
+// ─── AUTH ─────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active', (tab==='login'?i===0:i===1)));
+  document.getElementById('login-form').classList.toggle('hidden', tab!=='login');
+  document.getElementById('register-form').classList.toggle('hidden', tab!=='register');
+}
+
+async function login() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const msg = document.getElementById('login-msg');
+  if (!email || !pass) { msg.className='error-msg'; msg.textContent='Completa todos los campos.'; return; }
+  msg.textContent = '';
+  try {
+    const res = await fetch(`${API}/auth/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email, password: pass})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Error al iniciar sesión');
+    localStorage.setItem('token', data.token);
+    currentUser = data.user;
+    enterApp();
+  } catch(e) {
+    msg.className='error-msg'; msg.textContent = e.message;
+  }
+}
+
+async function register() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const msg = document.getElementById('register-msg');
+  if (!name||!email||!pass) { msg.className='error-msg'; msg.textContent='Completa todos los campos.'; return; }
+  if (pass.length < 6) { msg.className='error-msg'; msg.textContent='La contraseña debe tener al menos 6 caracteres.'; return; }
+  msg.textContent='';
+  try {
+    const res = await fetch(`${API}/auth/register`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, email, password: pass})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Error al registrarse');
+    msg.className='success-msg'; msg.textContent='¡Cuenta creada! Ahora inicia sesión.';
+    setTimeout(()=>switchTab('login'),1500);
+  } catch(e) {
+    msg.className='error-msg'; msg.textContent = e.message;
+  }
+}
+
+function logout() {
+  localStorage.removeItem('token');
+  currentUser = null; cart = [];
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+function enterApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('nav-username').textContent = `Hola, ${currentUser.name.split(' ')[0]} 👋`;
+  loadProducts();
+}
+
+// ─── PRODUCTS ─────────────────────────────────────────
+async function loadProducts() {
+  // Intentar cargar desde backend; si falla, usar mock
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`${API}/products`, {headers:{'Authorization':`Bearer ${token}`}});
+    if (res.ok) { products = await res.json(); }
+    else throw new Error();
+  } catch { products = mockProducts; }
+  renderProducts();
+}
+
+function renderProducts() {
+  const grid = document.getElementById('products-grid');
+  grid.innerHTML = products.map(p=>`
+    <div class="product-card">
+      <div class="product-img">${p.emoji||'📦'}</div>
+      <div class="product-info">
+        <span class="product-badge">${p.category||'General'}</span>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc||p.description||''}</div>
+        <div class="product-footer">
+          <span class="product-price">$${p.price.toLocaleString('es-CL')}</span>
+          <button class="add-btn" onclick="addToCart(${p.id})">+ Agregar</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── CART ─────────────────────────────────────────────
+function addToCart(id) {
+  const p = products.find(x=>x.id===id);
+  const item = cart.find(x=>x.id===id);
+  if (item) item.qty++;
+  else cart.push({...p, qty:1});
+  updateCartCount();
+  showToast(`${p.name} agregado al carrito`);
+}
+
+function removeFromCart(id) { cart = cart.filter(x=>x.id!==id); renderCart(); updateCartCount(); }
+function changeQty(id, delta) {
+  const item = cart.find(x=>x.id===id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(id); else renderCart();
+  updateCartCount();
+}
+
+function updateCartCount() {
+  const total = cart.reduce((a,b)=>a+b.qty,0);
+  document.getElementById('cart-count').textContent = total;
+}
+
+function toggleCart() {
+  const modal = document.getElementById('cart-modal');
+  modal.classList.toggle('hidden');
+  if (!modal.classList.contains('hidden')) renderCart();
+}
+
+function renderCart() {
+  const list = document.getElementById('cart-items-list');
+  const footer = document.getElementById('cart-footer');
+  if (!cart.length) {
+    list.innerHTML = '<div class="cart-empty">🛒<br>Tu carrito está vacío</div>';
+    footer.innerHTML = '';
+    return;
+  }
+  list.innerHTML = cart.map(i=>`
+    <div class="cart-item">
+      <div class="cart-item-emoji">${i.emoji||'📦'}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.name}</div>
+        <div class="cart-item-price">$${(i.price*i.qty).toLocaleString('es-CL')}</div>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeQty(${i.id},-1)">−</button>
+        <span class="qty-num">${i.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${i.id},1)">+</button>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${i.id})">✕</button>
+    </div>`).join('');
+  const total = cart.reduce((a,b)=>a+b.price*b.qty,0);
+  footer.innerHTML = `
+    <div class="cart-total"><span>Total</span><span>$${total.toLocaleString('es-CL')}</span></div>
+    <button class="btn-primary" onclick="checkout()">Finalizar compra</button>`;
+}
+
+async function checkout() {
+  try {
+    const token = localStorage.getItem('token');
+    const body = { items: cart.map(i=>({product_id:i.id, quantity:i.qty, price:i.price})) };
+    const res = await fetch(`${API}/orders`, {
+      method:'POST', headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error();
+    cart = []; updateCartCount(); toggleCart();
+    showToast('¡Pedido realizado con éxito! 🎉');
+  } catch { showToast('Pedido simulado (backend no conectado) ✓'); cart=[]; updateCartCount(); toggleCart(); }
+}
+
+function showToast(msg) {
+  const t = document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),3000);
+}
+
+// ─── INIT ─────────────────────────────────────────────
+const savedToken = localStorage.getItem('token');
+if (savedToken) {
+  fetch(`${API}/auth/me`, {headers:{'Authorization':`Bearer ${savedToken}`}})
+    .then(r=>r.json()).then(data=>{ if(data.user){currentUser=data.user;enterApp();} })
+    .catch(()=>{});
+}
+</script>
+</body>
+</html>
