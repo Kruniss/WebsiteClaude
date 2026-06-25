@@ -24,8 +24,11 @@ const dbConfig = {
   port:     parseInt(process.env.DB_PORT) || 1433,
   options: {
     encrypt:                process.env.DB_ENCRYPT === 'true', // true en Azure
-    trustServerCertificate: true, // para entornos locales
+    trustServerCertificate: true,  // acepta certificado self-signed (necesario con sa local)
     enableArithAbort:       true,
+    cryptoCredentialsDetails: {
+      minVersion: 'TLSv1'          // compatibilidad con SQL Server 2014–2017
+    }
   },
   pool: {
     max: 10, min: 0, idleTimeoutMillis: 30000,
